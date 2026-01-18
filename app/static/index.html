@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NG12 Cancer Risk Assessor</title>
+    <style>
+        /* CSS Variables & Reset */
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #64748b;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 0.75rem;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        button.btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button.btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Assessment Result */
+        .result-card {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: #f0f9ff;
+        }
+
+        .result-header {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .reasoning {
+            margin: 1rem 0;
+            white-space: pre-wrap;
+        }
+
+        /* Chat Interface */
+        .chat-box {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .chat-input-area {
+            padding: 1rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 0.5rem;
+            background: #f8fafc;
+            border-bottom-left-radius: var(--radius);
+            border-bottom-right-radius: var(--radius);
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 1rem;
+            border-radius: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 0.25rem;
+        }
+
+        .message.ai {
+            align-self: flex-start;
+            background: #e2e8f0;
+            color: var(--text-main);
+            border-bottom-left-radius: 0.25rem;
+        }
+
+        /* Citations */
+        .citations {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+            padding-top: 0.5rem;
+        }
+
+        .citation-item {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            margin-top: 0.25rem;
+            display: block;
+        }
+
+        .message.user .citations {
+            display: none;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>NG12 Risk Assessor & Chatbot</h1>
+        <p class="subtitle">Clinical Decision Support powered by Gemini 1.5 & RAG</p>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('assess')">Risk Assessor</button>
+            <button class="tab-btn" onclick="switchTab('chat')">Conversational Agent</button>
+        </div>
+
+        <!-- RISK ASSESSOR TAB -->
+        <div id="assess" class="tab-content active">
+            <div class="form-group">
+                <label for="patientId">Enter Patient ID</label>
+                <div style="display: flex; gap: 1rem;">
+                    <input type="text" id="patientId" placeholder="e.g., PT-101" value="PT-101">
+                    <button class="btn-primary" onclick="assessPatient()">Assess Risk</button>
+                </div>
+            </div>
+            <div id="assessLoading" class="loading">Analyzing patient data and guidelines...</div>
+
+            <div id="assessResult" style="display: none;">
+                <div class="result-card">
+                    <div class="result-header">
+                        Assessment: <span id="riskLabel" class="risk-badge"></span>
+                    </div>
+                    <div class="reasoning">
+                        <strong>Reasoning:</strong>
+                        <p id="riskReasoning"></p>
+                    </div>
+                    <div class="citations">
+                        <strong>GUIDELINE EVIDENCE:</strong>
+                        <div id="riskCitations"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAT TAB -->
+        <div id="chat" class="tab-content">
+            <div class="chat-box">
+                <div class="chat-history" id="chatHistory">
+                    <!-- Messages go here -->
+                    <div class="message ai">Hello! I can answer questions about the NG12 guidelines. Ask me anything.
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="chatInput" placeholder="Type your question here..."
+                        onkeypress="handleEnter(event)">
+                    <button class="btn-primary" onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Utils
+        const sessionId = "session_" + Math.random().toString(36).substr(2, 9);
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Assessment Logic
+        async function assessPatient() {
+            const patientId = document.getElementById('patientId').value;
+            const loading = document.getElementById('assessLoading');
+            const resultDiv = document.getElementById('assessResult');
+
+            loading.style.display = 'block';
+            resultDiv.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/assess', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ patient_id: patientId })
+                });
+                const data = await res.json();
+
+                loading.style.display = 'none';
+                if (res.ok) {
+                    document.getElementById('riskLabel').innerText = data.risk_assessment;
+                    document.getElementById('riskReasoning').innerText = data.reasoning;
+
+                    const citationsHtml = data.citations.map(c =>
+                        `<div class="citation-item">
+                        <strong>[Page ${c.page}]</strong><br/>
+                        ${c.excerpt}
+                     </div>`
+                    ).join('');
+                    document.getElementById('riskCitations').innerHTML = citationsHtml;
+
+                    resultDiv.style.display = 'block';
+                } else {
+                    alert(data.detail || "Error fetching assessment");
+                }
+            } catch (e) {
+                loading.style.display = 'none';
+                alert("Network error");
+            }
+        }
+
+        // Chat Logic
+        function handleEnter(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // Add User Message
+            addMessage(message, 'user');
+            input.value = '';
+
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_id: sessionId, message: message })
+                });
+                const data = await res.json();
+
+                // Format citations for AI message with details
+                let citationHtml = '';
+                if (data.citations && data.citations.length > 0) {
+                    citationHtml = '<div class="citations"><strong>Sources:</strong>';
+                    data.citations.forEach(c => {
+                        citationHtml += `
+                         <details style="margin-top:4px; cursor:pointer;">
+                            <summary style="font-weight:600; color:#4b5563;">Page ${c.page}</summary>
+                            <div style="font-size:0.85em; padding:4px 0; color:#374151;">${c.excerpt}</div>
+                         </details>`;
+                    });
+                    citationHtml += '</div>';
+                }
+
+                addMessage(data.answer + citationHtml, 'ai', true);
+            } catch (e) {
+                addMessage("Sorry, I encountered an error.", 'ai');
+            }
+        }
+
+        function addMessage(text, role, isHtml = false) {
+            const history = document.getElementById('chatHistory');
+            const div = document.createElement('div');
+            div.className = `message ${role}`;
+            if (isHtml) div.innerHTML = text;
+            else div.innerText = text;
+            history.appendChild(div);
+            history.scrollTop = history.scrollHeight;
+        }
+    </script>
+
+</body>
+
+</html>

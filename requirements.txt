@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+google-cloud-aiplatform
+pypdf
+chromadb
+langchain
+langchain-community
+langchain-google-vertexai
+python-multipart
+# For better typing
+pydantic
